@@ -66,7 +66,7 @@ function add_course_details_column( $columns ) {
 ```
 
 ### manage_shop_order_posts_custom_column
-This snippet adds content to the new 'Course Date' column we created in the previous step.
+This snippet adds content to the new 'Course Date' column we created in the previous step. At the same time we use preg_replace to get the column content to look a bit better.
 ```
 add_action( 'manage_shop_order_posts_custom_column', 'add_course_details_column_content' );
 function add_course_details_column_content ( $column ) {
@@ -76,11 +76,19 @@ function add_course_details_column_content ( $column ) {
     	}
 	if ( $column === 'course_booked' ){
 		$items	= $the_order->get_items();
+		$patterns = array ('/(19|20)(\d{2})-(\d{1,2})-(\d{1,2})/',
+                   '/\{"type":.*":/',
+                   '/\[/',
+                   '/"/',
+                   '/\,/',
+                   '/\]/',
+                   '/\}/');
+		$replace = array ('\4/\3/\1\2', '', '', '', ' to ', '', '');
     		foreach ( $items as $item ) {
     			$product_name = $item['name'];
     			$product_id = $item['product_id']; // post id
     			$product_variation_id = $item['variation_id'];
-    			echo "$product_name (ID #$product_variation_id)<br>";
+    			echo preg_replace($patterns, $replace, "$product_name (ID #$product_variation_id)<br>");
     		}
 	}
 }
